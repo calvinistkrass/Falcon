@@ -18,6 +18,7 @@ const updater = require('./updater');
 const { translator } = require('./i18n-main');
 const defaultBrowser = require('./default-browser');
 const gameDetect = require('./game-detect');
+const os = require('os');
 const account = require('./account');
 const extensions = require('./extensions');
 
@@ -62,6 +63,7 @@ const DEFAULTS = {
   searchEngine: 'google',
   adblock: true,
   gameMode: false,
+  memorySaver: 60,      // seit 2.8.0: unbenutzte Tabs nach so vielen Minuten schlafen legen (0 = aus), auch ohne Game Mode
   autoGameMode: true,   // seit 2.7.0: Game Mode an, solange ein Spiel im Vollbild läuft (Windows)
   bgFreeze: true,       // seit 2.7.0: Tabs einfrieren, solange Falcon minimiert/verdeckt ist
   sleepMinutes: 10,
@@ -168,6 +170,7 @@ function setUpdateLock(on) {
   updateLock = !!on;
   account.setLocked(updateLock);
   adblock.setOffline(updateLock);
+  applyGameBoost();
   lastAccent = accentNow();
   applyNetLimit();
   broadcast('settings-changed', uiSettings());
@@ -611,6 +614,58 @@ async function throttleWebview(wc, bytes) {
     }
   } catch { /* z. B. wenn die Entwicklertools offen sind */ }
 }
+// ---------------------------------------------------------------------------
+// Game Mode (seit 2.8.0): Falcon tritt zurück – niedrigere Prozess-Priorität (Windows) und Animationen in Seiten
+// mit höchstens 30 Bildern pro Sekunde. Videos laufen weiter flüssig (die zeichnet der Compositor, nicht die Seite).
+// ---------------------------------------------------------------------------
+let gameBoostTimer = null;
+let gameBoostOn = false;
+const origPriority = new Map(); // pid → Priorität vor dem Game Mode (der GPU-Prozess läuft z. B. erhöht)
+function setFalconPriority(low) {
+  if (process.platform !== 'win32') return; // Linux/macOS: Priorität ließe sich ohne Adminrechte nicht zurücksetzen
+  const P = os.constants.priority;
+  for (const m of app.getAppMetrics()) {
+    try {
+      if (low) {
+        if (!origPriority.has(m.pid)) origPriority.set(m.pid, os.getPriority(m.pid));
+        os.setPriority(m.pid, P.PRIORITY_BELOW_NORMAL);
+      } else if (origPriority.has(m.pid)) {
+        os.setPriority(m.pid, origPriority.get(m.pid));
+      }
+    } catch { /* Prozess schon weg */ }
+  }
+  if (!low) origPriority.clear();
+}
+const RAF_LIMIT = (on) => `(() => {
+  if (window.__falconRaf) { window.__falconRaf.set(${on}); return; }
+  const orig = window.requestAnimationFrame.bind(window), cancel = window.cancelAnimationFrame.bind(window);
+  const pending = new Map(); let on = ${on}, seq = 0, frameT = -1, allowed = true, next = 0;
+  const ok = (t) => { if (t !== frameT) { frameT = t; allowed = t >= next; if (allowed) next = t + 33; } return allowed; };
+  window.requestAnimationFrame = (cb) => {
+    if (!on) return orig(cb);
+    const id = ++seq;
+    const tick = (t) => { if (!on || ok(t)) { pending.delete(id); cb(t); } else pending.set(id, orig(tick)); };
+    pending.set(id, orig(tick));
+    return -id;
+  };
+  window.cancelAnimationFrame = (h) => { if (h < 0) { const r = pending.get(-h); if (r) cancel(r); pending.delete(-h); } else cancel(h); };
+  window.__falconRaf = { set: (v) => { on = v; } };
+})(); 0`;
+function limitAnimations(wc, on) {
+  if (wc.isDestroyed() || wc.getType() !== 'webview' || !/^https?:/i.test(wc.getURL())) return;
+  wc.executeJavaScript(RAF_LIMIT(on)).catch(() => {});
+}
+function applyGameBoost() {
+  const on = !!settings.gameMode && !updateLock;
+  if (on === gameBoostOn) return;
+  gameBoostOn = on;
+  clearInterval(gameBoostTimer);
+  setFalconPriority(on);
+  // Neue Prozesse (neue Tabs) bekommen die Priorität beim nächsten Durchlauf
+  if (on) gameBoostTimer = setInterval(() => setFalconPriority(true), 15_000);
+  for (const wc of webContents.getAllWebContents()) limitAnimations(wc, on);
+}
+
 function applyNetLimit() {
   const mbps = Number(settings.netLimit) || 0;
   const active = mbps > 0 && (!settings.netLimitGameOnly || (settings.gameMode && !updateLock));
@@ -1128,6 +1183,9 @@ app.on('web-contents-created', (_e, contents) => {
   const onNav = (e) => { const url = e.url; if (/^mailto:/i.test(url)) { e.preventDefault(); openMailto(contents, url); } };
   contents.on('will-frame-navigate', onNav);
 
+  // Game Mode an: auch neu geladene Seiten mit höchstens 30 Bildern/s animieren
+  contents.on('did-finish-load', () => { if (gameBoostOn) limitAnimations(contents, true); });
+
   // Link unter der Maus: Verbindung schon aufbauen (spart beim Klick DNS, TCP und TLS)
   contents.on('update-target-url', (_ev, url) => { if (url && settings.preconnect !== false) preconnect(contents.session, url); });
 
@@ -1215,6 +1273,7 @@ ipcMain.handle('settings:set', async (e, patch) => {
   if ('startUrl' in safe && !/^https?:\/\/[^\s]+$/i.test(safe.startUrl)) safe.startUrl = '';
   settings = { ...settings, ...safe };
   if ('netLimit' in safe || 'netLimitGameOnly' in safe || 'gameMode' in safe) applyNetLimit();
+  if ('gameMode' in safe) applyGameBoost();
   if ('bookmarks' in safe) account.markDirty('bookmarks');
   if ('wishlist' in safe) setTimeout(wishlistTick, 3000);
   if (SYNC_SETTINGS.some((k) => k in safe)) account.markDirty('settings');
@@ -1651,6 +1710,7 @@ if (!gotLock) {
       set: (v) => { settings.pendingUpdate = v; saveSettings(); }
     });
     setUpdateLock(updater.getStatus().required);
+    applyGameBoost(); // Game Mode war beim letzten Beenden an
     // Sofort prüfen, sobald die Oberfläche geladen ist – nicht erst nach einer Wartezeit
     first.webContents.once('did-finish-load', () => {
       updater.check();

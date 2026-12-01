@@ -161,6 +161,8 @@ const Settings = (() => {
   });
   $('#ntBgClear').addEventListener('click', async () => { const s = await F.newtab.clearImage(); state.settings = s; emit('settings', s); });
 
+  $('#sMemorySaver').addEventListener('change', (e) => updateSettings({ memorySaver: Number(e.target.value) }));
+  on('settings', (s) => { $('#sMemorySaver').value = String(s.memorySaver ?? 60); });
   $('#sSleep').addEventListener('change', (e) => updateSettings({ sleepMinutes: Number(e.target.value) }));
   $('#sRamLimit').addEventListener('change', (e) => updateSettings({ ramLimit: Number(e.target.value) }));
   $('#sNetLimit').addEventListener('change', (e) => updateSettings({ netLimit: Number(e.target.value) }));

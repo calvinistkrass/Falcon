@@ -255,7 +255,7 @@ const Perf = (() => {
     $('#pTabs').textContent = state.tabs.filter((t) => !t.sleeping).length;
     $('#pSleep').textContent = state.tabs.filter((t) => t.sleeping || t.frozen).length;
     $('#pBlocked').textContent = last.blocked.toLocaleString(I18N.locale);
-    $('#pGameDesc').textContent = $t('Pausiert Hintergrund-Tabs nach 30 Sekunden, legt sie nach {n} Min. schlafen und schaltet Animationen ab.', { n: state.settings.sleepMinutes || 10 });
+    $('#pGameDesc').textContent = $t('Pausiert Hintergrund-Tabs nach 30 Sekunden, legt sie nach {n} Min. schlafen, gibt dem Spiel Vorrang und bremst Animationen.', { n: state.settings.sleepMinutes || 10 });
     $('#pGame').checked = !!state.settings.gameMode;
     const lim = Number(state.settings.netLimit) || 0;
     const limOn = lim > 0 && (!state.settings.netLimitGameOnly || state.settings.gameMode);

@@ -428,7 +428,7 @@
           <h2>Leistung &amp; Game Mode</h2>
           <div class="s-card">
             <div class="s-row">
-              <div class="s-label"><b>Game Mode</b><span>Gibt CPU und Arbeitsspeicher für Spiele frei: Hintergrund-Tabs werden nach 30 Sekunden pausiert und später schlafen gelegt, Animationen abgeschaltet. Tabs, die Ton abspielen, bleiben aktiv.</span></div>
+              <div class="s-label"><b>Game Mode</b><span>Gibt CPU und Arbeitsspeicher für Spiele frei: Hintergrund-Tabs werden nach 30 Sekunden pausiert und später schlafen gelegt, Animationen abgeschaltet. Tabs, die Ton abspielen, bleiben aktiv. Außerdem bekommt das Spiel Vorrang vor Falcon (Windows) und Animationen in Webseiten laufen mit höchstens 30 Bildern pro Sekunde.</span></div>
               <label class="switch"><input type="checkbox" id="sGame" /><span></span></label>
             </div>
             <div class="s-row">
@@ -442,6 +442,13 @@
             <div class="s-row">
               <div class="s-label"><b>Seiten vorladen</b><span>Baut die Verbindung zu einem Link schon auf, wenn du mit der Maus darüberfährst oder eine Adresse tippst.</span></div>
               <label class="switch"><input type="checkbox" id="sPreconnect" /><span></span></label>
+            </div>
+            <div class="s-row">
+              <div class="s-label"><b>Speicher sparen</b><span>Legt Tabs, die du länger nicht benutzt hast, schlafen – auch ohne Game Mode. Tabs mit Ton, Chats und Mail bleiben wach.</span></div>
+              <div class="select"><select id="sMemorySaver">
+                <option value="0">Aus</option><option value="30">Nach 30 Minuten</option><option value="60">Nach 1 Stunde</option>
+                <option value="120">Nach 2 Stunden</option><option value="240">Nach 4 Stunden</option>
+              </select></div>
             </div>
             <div class="s-row">
               <div class="s-label"><b>Tabs schlafen legen nach</b><span>Gilt, solange Game Mode aktiv ist.</span></div>

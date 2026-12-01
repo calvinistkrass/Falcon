@@ -441,6 +441,15 @@ const Tabs = (() => {
   });
   document.addEventListener('visibilitychange', bgCheck);
 
+  // Speicher sparen (seit 2.8.0): auch ohne Game Mode unbenutzte Tabs nach der eingestellten Zeit schlafen legen –
+  // außer Tabs mit Ton, angezeigten Tabs und Chat-/Mail-Seiten (sonst kämen keine Nachrichten mehr an)
+  setInterval(() => {
+    const min = Number(state.settings.memorySaver ?? 60);
+    if (!min || state.settings.gameMode || INCOGNITO) return;
+    const now = Date.now();
+    for (const t of state.tabs) if (!isShown(t) && !t.audible && !STAY_AWAKE.test(hostOf(t.url)) && now - t.lastActive >= min * 60_000) sleep(t);
+  }, 60_000);
+
 
   // -------------------------------------------------------------------------
   // Geteilte Ansicht
