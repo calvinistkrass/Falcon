@@ -2,6 +2,15 @@
 
 All notable changes to Falcon are documented here.
 
+## [2.8.0] – 2026-12-01 (Beta)
+
+### Added
+- **Memory saver**: tabs you haven't used for a while go to sleep automatically – even without Game Mode (Settings → Performance: off, 30 minutes, 1 hour, 2 hours or 4 hours; default 1 hour). Tabs playing sound, chats and mail stay awake.
+
+### Changed
+- **Game Mode gives your game priority** (Windows): Falcon runs at a lower process priority while Game Mode is on, so your game gets the CPU first.
+- **Game Mode slows down website animations** to 30 frames per second to take load off your graphics card. Videos keep playing smoothly.
+
 ## [2.7.1] – 2026-11-27 (Beta)
 
 ### Added
