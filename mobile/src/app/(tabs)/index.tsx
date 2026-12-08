@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Field, Favicon } from '@/components/ui';
-import { useSession } from '@/lib/session';
+import { APP_VERSION, useSession } from '@/lib/session';
 import { fetchJson } from '@/lib/firebase';
 import { C, R, toUrl } from '@/lib/theme';
 import { useUpdateRequired } from '@/lib/required';
@@ -135,6 +135,7 @@ export default function Start() {
             </ScrollView>
           </View>
         ) : null}
+        <Text style={s.version}>Falcon Mobile {APP_VERSION}</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -169,5 +170,6 @@ const s = StyleSheet.create({
   badge: { position: 'absolute', top: 8, left: 8, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: C.green },
   badgeText: { color: '#06150d', fontSize: 11, fontWeight: '800' },
   gameTitle: { color: C.text, fontSize: 13.5, fontWeight: '700' },
-  gameSub: { color: C.text3, fontSize: 12 }
+  gameSub: { color: C.text3, fontSize: 12 },
+  version: { color: C.text3, fontSize: 12.5, textAlign: 'center', marginTop: 30 }
 });

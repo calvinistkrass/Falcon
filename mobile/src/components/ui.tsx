@@ -104,16 +104,16 @@ export function CoinIcon({ size = 20 }: { size?: number }) {
   );
 }
 
-export function Row({ icon, iconUrl, title, sub, onPress, right }: {
-  icon?: IconName; iconUrl?: string; title: string; sub?: string; onPress?: () => void; right?: React.ReactNode;
+export function Row({ icon, iconUrl, title, sub, onPress, right, danger }: {
+  icon?: IconName; iconUrl?: string; title: string; sub?: string; onPress?: () => void; right?: React.ReactNode; danger?: boolean;
 }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.row, pressed && onPress ? { backgroundColor: 'rgba(255,255,255,0.04)' } : null]}>
-      <View style={s.rowIcon}>
-        {iconUrl ? <Favicon url={iconUrl} /> : icon ? <Ionicons name={icon} size={19} color={C.accent} /> : null}
+      <View style={[s.rowIcon, danger && { backgroundColor: 'rgba(240,88,91,0.14)' }]}>
+        {iconUrl ? <Favicon url={iconUrl} /> : icon ? <Ionicons name={icon} size={19} color={danger ? C.danger : C.accent} /> : null}
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={s.rowTitle}>{title}</Text>
+        <Text numberOfLines={1} style={[s.rowTitle, danger && { color: C.danger, fontWeight: '700' }]}>{title}</Text>
         {sub ? <Text numberOfLines={1} style={s.rowSub}>{sub}</Text> : null}
       </View>
       {right}

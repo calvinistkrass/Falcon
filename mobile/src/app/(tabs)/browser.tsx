@@ -5,7 +5,7 @@ import { Alert, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text,
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import type { WebView as WebViewType, WebViewMessageEvent, WebViewNavigation } from 'react-native-webview';
 import { Empty, IconName } from '@/components/ui';
 import TabSwitcher from '@/components/TabSwitcher';
@@ -16,6 +16,7 @@ import { CAPTURE_SCRIPT, fillScript, translateUrl, untranslate } from '@/lib/inj
 import { ADBLOCK_SCRIPT, isAdHost, useAdblock } from '@/lib/adblock';
 import { Tab, errorText, hasBookmark, originOf, useSession } from '@/lib/session';
 import { C, R, hostOf, toUrl } from '@/lib/theme';
+import { collapseTabBar, useTabBarCollapsed } from '@/lib/tabbar';
 
 // react-native-webview gibt es nur auf Android und iOS
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -40,6 +41,7 @@ export default function Browser() {
   const [menu, setMenu] = useState(false);
   const [adblock, setAdblock] = useAdblock();
   const [blocked, setBlocked] = useState<Record<string, number>>({});
+  const gripY = useRef(0);
 
   const active = tabs.find((t) => t.id === activeId) || tabs[0];
   const nav = navs[active.id] || NO_NAV;
@@ -90,6 +92,21 @@ export default function Browser() {
 
   const secure = /^https:/.test(active.url);
   const ref = refs.current[active.id];
+
+  // Untere Leiste: mit offener Website eingeklappt; der Griff klappt sie auf, eine neue Seite wieder zu.
+  // Verlässt man den Browser, ist sie immer offen.
+  const collapsed = useTabBarCollapsed();
+  // Aufgeklappt gilt nur für die Seite, auf der man den Griff benutzt hat
+  const pageKey = `${active.id}|${active.url}`;
+  const [openFor, setOpenFor] = useState('');
+  const barOpen = openFor === pageKey;
+  const setBarOpen = (fn: (o: boolean) => boolean) => setOpenFor(fn(barOpen) ? pageKey : '');
+  const site = !!active.src && /^https?:/i.test(active.url || active.src);
+  useFocusEffect(React.useCallback(() => {
+    collapseTabBar(site && !barOpen);
+    return () => collapseTabBar(false);
+  }, [site, barOpen]));
+  const { bottom: insetBottom } = useSafeAreaInsets();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: active.incognito ? '#17121f' : C.bg2 }} edges={['top']}>
@@ -183,7 +200,16 @@ export default function Browser() {
         })}
       </View>
 
-      <View style={s.tools}>
+      {site ? (
+        <Pressable onPress={() => setBarOpen((o) => !o)} hitSlop={{ top: 10, bottom: 4, left: 40, right: 40 }} style={s.grip}
+          accessibilityLabel={collapsed ? 'Untere Leiste einblenden' : 'Untere Leiste ausblenden'}
+          onTouchStart={(e) => { gripY.current = e.nativeEvent.pageY; }}
+          onTouchEnd={(e) => { const dy = e.nativeEvent.pageY - gripY.current; if (dy < -12) setBarOpen(() => true); else if (dy > 12) setBarOpen(() => false); }}>
+          <View style={s.gripBar} />
+          <Ionicons name={collapsed ? 'chevron-up' : 'chevron-down'} size={12} color={C.text3} />
+        </Pressable>
+      ) : null}
+      <View style={[s.tools, collapsed && { paddingBottom: 6 + insetBottom }]}>
         <Tool icon="chevron-back" label="Zurück" disabled={!nav.back} onPress={() => ref?.goBack()} />
         <Tool icon="chevron-forward" label="Vor" disabled={!nav.forward} onPress={() => ref?.goForward()} />
         <Tool icon="add" label="Neuer Tab" onPress={() => newTab()} />
@@ -285,7 +311,9 @@ const s = StyleSheet.create({
   progress: { height: 2, backgroundColor: C.accent },
   progressSpace: { height: 2 },
   hidden: { opacity: 0, zIndex: -1 },
-  tools: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, backgroundColor: C.bg2 },
+  grip: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 16, backgroundColor: C.bg2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
+  gripBar: { width: 36, height: 4, borderRadius: 2, backgroundColor: C.text3, opacity: 0.6 },
+  tools: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 6, backgroundColor: C.bg2 },
   tool: { width: 52, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   toolPressed: { backgroundColor: 'rgba(255,255,255,0.06)' },
   tabCount: { minWidth: 22, height: 22, paddingHorizontal: 4, borderRadius: 6, borderWidth: 2, borderColor: C.text, alignItems: 'center', justifyContent: 'center' },

@@ -161,7 +161,7 @@ function Profile() {
           {admin ? <><Row icon="shield-checkmark-outline" title="Admin: Benachrichtigungen senden" onPress={() => router.push('/admin')} /><Divider /></> : null}
           <Row icon="download-outline" title="Falcon für Windows" sub="falconbrowser.de" onPress={() => Linking.openURL('https://falconbrowser.de/download')} />
           <Divider />
-          <Row icon="log-out-outline" title="Abmelden" onPress={logout} />
+          <Row icon="log-out-outline" title="Abmelden" onPress={logout} danger />
         </Card>
         <Text style={s.version}>Falcon Mobile {APP_VERSION}</Text>
       </ScrollView>

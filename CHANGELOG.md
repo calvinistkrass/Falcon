@@ -2,6 +2,13 @@
 
 All notable changes to Falcon are documented here.
 
+## [2.8.1] – 2026-12-08 (Beta)
+
+### Changed
+- **Falcon Mobile – more room for websites**: the bar at the bottom (Start, Browser, Bookmarks …) collapses while a website is open. Tap or swipe up the small handle above the browser buttons to bring it back.
+- **Falcon Mobile – version on the start page**: the installed version is now shown at the bottom of the start page.
+- **Falcon Mobile – sign out** is now shown in red so it's easier to find.
+
 ## [2.8.0] – 2026-12-01 (Beta)
 
 ### Added
