@@ -206,7 +206,10 @@ jobs:
   # iPhone & iPad (seit 2.5.0): unsignierte .ipa zum Installieren über AltStore / SideStore
   # (die signieren die App beim Installieren mit der Apple-ID des Nutzers). Kein Apple-Developer-Konto nötig.
   ios:
-    needs: windows
+    # Nach dem Mac-Build: GitHub gab dem Konto nur einen macOS-Rechner gleichzeitig – liefen beide parallel,
+    # wurde der Mac-Build nach 15 Minuten Warten abgebrochen (2.5.7, 2.8.0, 2.8.1). Läuft auch, wenn der Mac-Build scheitert.
+    needs: [windows, mac]
+    if: ${{ !cancelled() && needs.windows.result == 'success' }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
