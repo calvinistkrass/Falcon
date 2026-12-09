@@ -44,7 +44,8 @@ jobs:
           awk -v v="## [${GITHUB_REF_NAME#v}]" '/^## /{f=(index($0,v)==1);next} /^\[[0-9.]+\]:/{f=0} f' CHANGELOG.md > release-notes.md
           grep -q '[^[:space:]]' release-notes.md || echo "Falcon ${GITHUB_REF_NAME#v}" > release-notes.md
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md
+            # --draft=false: Wird ein Tag neu gesetzt, macht GitHub das Release zum Entwurf (2.8.1) – hier wieder veröffentlichen
+            gh release edit "$GITHUB_REF_NAME" --notes-file release-notes.md --draft=false
           else
             gh release create "$GITHUB_REF_NAME" --title "${GITHUB_REF_NAME#v}" --notes-file release-notes.md --verify-tag
           fi
