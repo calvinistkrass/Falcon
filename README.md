@@ -49,6 +49,7 @@ Game Mode frees up RAM and CPU while you play. Discord, Twitch and Spotify stay 
 - **Incognito windows** (Ctrl+Shift+N) with a separate in-memory session.
 - **Reader view** (F9) for distraction-free articles.
 - **Downloads page** (`falcon://downloads`, Ctrl+J) with search, live speed, pause and resume.
+- **Websites as apps** (Windows and Linux): put any website on your desktop with its own icon and open it in its own window.
 - **Default browser** on Windows, macOS and Linux: open links from other apps in Falcon.
 - **Screenshot tool** (Ctrl+Shift+S): area, visible part or full page to the clipboard.
 - **Translate page** right inside the page.

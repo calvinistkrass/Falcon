@@ -30,6 +30,10 @@ contextBridge.exposeInMainWorld('falcon', {
   setTabFrozen: (webContentsId, frozen) => ipcRenderer.invoke('tab:set-frozen', webContentsId, frozen),
   tabMetrics: () => ipcRenderer.invoke('metrics:tabs'),
   preconnect: (url) => ipcRenderer.send('net:preconnect', url),
+  webapp: {
+    preview: (info) => ipcRenderer.invoke('webapp:preview', info),
+    install: (a) => ipcRenderer.invoke('webapp:install', a)
+  },
   uiHidden: (hidden, ms) => ipcRenderer.send('ui:hidden', hidden, ms),
   prioritizeTab: (webContentsId) => ipcRenderer.invoke('tab:prioritize', webContentsId),
   getSettings: () => ipcRenderer.invoke('settings:get'),

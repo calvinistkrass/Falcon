@@ -901,3 +901,73 @@ const PageError = (() => {
   });
   on('tab-activated', () => bubble.classList.add('hidden'));
 })();
+
+// ---------------------------------------------------------------------------
+// Website als App installieren (seit 2.9.0): Knopf in der Adressleiste → Verknüpfung auf dem Desktop
+// ---------------------------------------------------------------------------
+const WebApp = (() => {
+  const btn = $('#installBtn');
+  const supported = F.platform === 'win32' || F.platform === 'linux';
+  const PAGE_INFO = `(() => ({
+    links: [...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"]')].slice(0, 20).map((l) => ({ href: l.href, sizes: l.sizes ? l.sizes.value : '', rel: l.rel })),
+    manifest: document.querySelector('link[rel="manifest"]')?.href || '',
+    name: document.querySelector('meta[name="application-name"]')?.content || document.querySelector('meta[property="og:site_name"]')?.content || '',
+    title: document.title
+  }))()`;
+  function render() {
+    const t = Tabs.active();
+    btn.classList.toggle('hidden', !supported || INCOGNITO || !t || !/^https?:/i.test(t.url || '') || !t.webview);
+  }
+  async function open() {
+    const tab = Tabs.active();
+    if (!tab?.webview) return;
+    if (Updates.blocked()) return;
+    let info = {};
+    try { info = await tab.webview.executeJavaScript(PAGE_INFO); } catch { /* Seite lädt noch */ }
+    const name = h('input', { class: 'field-input', maxlength: 60, spellcheck: false });
+    const img = h('img', { class: 'webapp-icon', alt: '' });
+    const ph = h('div', { class: 'webapp-icon webapp-ph' }, h('span', { class: 'spinner' }));
+    const error = h('p', { class: 'dialog-error' });
+    const go = h('button', { class: 'btn primary', type: 'submit', disabled: true }, $t('Installieren'));
+    const host = hostOf(tab.url);
+    const form = h('form', { class: 'dialog webapp-dialog', novalidate: true },
+      h('div', { class: 'dialog-body' },
+        h('h3', {}, $t('Als App installieren')),
+        h('p', {}, F.platform === 'win32'
+          ? $t('Falcon legt eine Verknüpfung auf dem Desktop und im Startmenü an. Sie öffnet {site} in einem eigenen Fenster ohne Tabs und Adressleiste.', { site: host })
+          : $t('Falcon legt eine Verknüpfung auf dem Desktop und in den Anwendungen an. Sie öffnet {site} in einem eigenen Fenster ohne Tabs und Adressleiste.', { site: host })),
+        h('div', { class: 'webapp-row' }, ph, img, h('label', { class: 'webapp-name' }, $t('Name'), name)),
+        error),
+      h('div', { class: 'dialog-foot' },
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => close() }, $t('Abbrechen')),
+        go));
+    img.hidden = true;
+    const close = dialogShell(form);
+    name.value = Tabs.displayTitle(tab).slice(0, 60);
+    name.focus(); name.select();
+    let icon = '';
+    F.webapp.preview({ url: tab.url, ...info }).then((r) => {
+      if (!form.isConnected) return;
+      go.disabled = false;
+      if (!r.ok) return;
+      if (r.name && name.value === Tabs.displayTitle(tab).slice(0, 60)) { name.value = r.name; name.select(); }
+      icon = r.icon || '';
+      ph.remove();
+      if (icon) { img.src = icon; img.hidden = false; } else form.querySelector('.webapp-row').prepend(h('div', { class: 'webapp-icon webapp-ph' }, faviconEl(tab.url, 32)));
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!name.value.trim()) { error.textContent = $t('Bitte gib einen Namen ein.'); return; }
+      go.disabled = true;
+      const r = await F.webapp.install({ url: tab.url, name: name.value.trim(), iconDataUrl: icon });
+      if (!r.ok) { go.disabled = false; error.textContent = $t('Die Verknüpfung konnte nicht angelegt werden.'); return; }
+      close();
+      toast($t('„{name}“ liegt jetzt auf deinem Desktop.', { name: r.name }), 'install');
+    });
+  }
+  btn.addEventListener('click', open);
+  on('nav-state', render);
+  on('tab-activated', render);
+  on('tabs-changed', render);
+  return { open, render };
+})();

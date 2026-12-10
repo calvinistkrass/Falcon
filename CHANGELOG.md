@@ -2,6 +2,11 @@
 
 All notable changes to Falcon are documented here.
 
+## [2.9.0] – 2026-12-10 (Beta)
+
+### Added
+- **Install websites as apps** (Windows and Linux): click the new icon in the address bar to put a website on your desktop (and in the Start menu or your applications) with its own icon. It opens in its own window without tabs or an address bar; links to other websites open in Falcon. Also in the command palette (Ctrl+K).
+
 ## [2.8.1] – 2026-12-08 (Beta)
 
 ### Changed

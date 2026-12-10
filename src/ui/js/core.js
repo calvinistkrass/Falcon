@@ -44,6 +44,7 @@ const ICONS = {
   devices: '<rect x="3" y="5" width="13" height="10" rx="1.5"/><path d="M7 19h5M9.5 15v4"/><rect x="17" y="9" width="4.5" height="10" rx="1"/>',
   speed: '<path d="M4.5 16a7.5 7.5 0 1 1 15 0"/><path d="m12 16 3.5-4.5"/>',
   flag: '<path d="M6 20.5V4.5M6 5h10.5l-2 4 2 4H6"/>',
+  install: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
   send: '<path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5 21 3z"/>',
   shop: '<path d="M4.5 9.5 6 5h12l1.5 4.5M4.5 9.5h15M4.5 9.5V19h15V9.5M9.5 19v-5h5v5"/>',
   flask: '<path d="M9.5 4.5h5M10.5 4.5v5L5.5 18a1.3 1.3 0 0 0 1.1 2h10.8a1.3 1.3 0 0 0 1.1-2l-5-8.5v-5M8 14.5h8"/>',

@@ -18,6 +18,7 @@ const updater = require('./updater');
 const { translator } = require('./i18n-main');
 const defaultBrowser = require('./default-browser');
 const gameDetect = require('./game-detect');
+const webapps = require('./webapps');
 const os = require('os');
 const account = require('./account');
 const extensions = require('./extensions');
@@ -1342,6 +1343,14 @@ function openMailto(contents, url) {
   shell.openExternal(url).catch(() => {});
   return true;
 }
+// Website als App (seit 2.9.0)
+ipcMain.handle('webapp:preview', (e, info) => (isUi(e) && webapps.supported() ? webapps.preview(info).catch(() => ({ ok: false, error: 'UNKNOWN' })) : { ok: false, error: 'UNSUPPORTED' }));
+ipcMain.handle('webapp:install', (e, a) => (isUi(e) ? webapps.install(a || {}).catch(() => ({ ok: false, error: 'WRITE_FAILED' })) : { ok: false }));
+/** Link aus einem App-Fenster im normalen Falcon öffnen (ein Fenster gibt es dann evtl. noch nicht) */
+function openInFalcon(url) {
+  if (alive(win)) { if (win.isMinimized()) win.restore(); win.focus(); win.webContents.send('open-tab', url); }
+  else createWindow({ open: url });
+}
 ipcMain.on('net:preconnect', (e, url) => { if (isUi(e)) preconnect(BrowserWindow.fromWebContents(e.sender)?.falconIncognito ? incognitoSession() : session.defaultSession, String(url)); });
 
 ipcMain.handle('open-external', (_e, p) => shell.openPath(p));
@@ -1673,7 +1682,10 @@ if (!gotLock) {
     w.webContents.once('did-finish-load', () => { if (pendingOpen) { setTimeout(() => { w.webContents.send('open-tab', pendingOpen); pendingOpen = null; }, 300); } });
   });
   app.on('second-instance', (_e, argv) => {
-    if (!win) return;
+    // Desktop-Verknüpfung einer Web-App
+    const appUrl = webapps.appUrlFromArgv(argv);
+    if (appUrl) { webapps.openAppWindow(appUrl); return; }
+    if (!alive(win)) { createWindow({ open: defaultBrowser.urlFromArgv(argv) || '' }); return; }
     if (win.isMinimized()) win.restore();
     win.focus();
     const url = defaultBrowser.urlFromArgv(argv);
@@ -1704,7 +1716,10 @@ if (!gotLock) {
     applyNetLimit();
     // Erweiterungen laden, bevor die ersten Seiten öffnen
     await extensions.loadAll().catch((err) => console.error('Erweiterungen:', err));
-    const first = createWindow();
+    webapps.setup({ openInBrowser: openInFalcon, popupOptions });
+    // Gestartet über die Verknüpfung einer Web-App: nur das App-Fenster, kein Browserfenster
+    const appUrl = webapps.appUrlFromArgv(process.argv);
+    const first = appUrl ? webapps.openAppWindow(appUrl) : createWindow();
     updater.init((channel, data) => { broadcast(channel, data); setUpdateLock(data.required); }, {
       get: () => settings.pendingUpdate || null,
       set: (v) => { settings.pendingUpdate = v; saveSettings(); }
@@ -1714,6 +1729,7 @@ if (!gotLock) {
     // Sofort prüfen, sobald die Oberfläche geladen ist – nicht erst nach einer Wartezeit
     first.webContents.once('did-finish-load', () => {
       updater.check();
+      if (appUrl) return;
       // Falcon wurde über einen Link oder eine HTML-Datei gestartet
       const startUrl = defaultBrowser.urlFromArgv(process.argv);
       if (startUrl) setTimeout(() => { if (alive(first)) first.webContents.send('open-tab', startUrl); }, 300);
