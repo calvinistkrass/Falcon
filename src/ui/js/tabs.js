@@ -284,7 +284,7 @@ const Tabs = (() => {
     if (tab.frozen) freeze(tab, false, tab.frozen);
 
     // Partner der geteilten Ansicht mitwecken
-    if (inSplit(tab)) { const other = byId(tab.id === split.a ? split.b : split.a); if (other?.sleeping) wake(other); if (other?.frozen) freeze(other, false); }
+    if (inSplit(tab)) { const other = byId(tab.id === split.a ? split.b : split.a); if (other?.sleeping) wake(other); if (other?.frozen) freeze(other, false, other.frozen); }
     for (const t of state.tabs) {
       t.webview?.classList.toggle('active', isShown(t));
       render(t);
@@ -413,7 +413,11 @@ const Tabs = (() => {
     if (!on && tab.frozen !== reason) return;
     let id;
     try { id = tab.webview.getWebContentsId(); } catch { return; }
-    if (await F.setTabFrozen(id, on)) { tab.frozen = on ? reason : false; render(tab); emit('tabs-changed'); }
+    const ok = await F.setTabFrozen(id, on);
+    if (ok) { tab.frozen = on ? reason : false; render(tab); emit('tabs-changed'); }
+    // Falcon kam zurück oder der Tab wurde geöffnet, während das Einfrieren noch lief: sofort wieder auftauen,
+    // sonst bliebe die sichtbare Seite eingefroren und reagiert nicht mehr
+    if (ok && on && (reason === 'bg' ? document.visibilityState === 'visible' : isShown(tab))) freeze(tab, false, reason);
   }
   setInterval(() => {
     if (!state.settings.gameMode) return;

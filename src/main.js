@@ -626,6 +626,9 @@ function setFalconPriority(low) {
   if (process.platform !== 'win32') return; // Linux/macOS: Priorität ließe sich ohne Adminrechte nicht zurücksetzen
   const P = os.constants.priority;
   for (const m of app.getAppMetrics()) {
+    // Tab-Prozesse steuert Chromium selbst (minimiert/verdeckt → niedrigste Stufe, sichtbar → normal). Fasst Falcon sie
+    // an, merkt es sich ggf. die niedrigste Stufe und setzt sie später zurück – dann hängt Falcon auch im Vordergrund.
+    if (m.type === 'Tab') continue;
     try {
       if (low) {
         if (!origPriority.has(m.pid)) origPriority.set(m.pid, os.getPriority(m.pid));
@@ -656,8 +659,28 @@ function limitAnimations(wc, on) {
   if (wc.isDestroyed() || wc.getType() !== 'webview' || !/^https?:/i.test(wc.getURL())) return;
   wc.executeJavaScript(RAF_LIMIT(on)).catch(() => {});
 }
+// Solange ein Falcon-Fenster im Vordergrund ist, ruht der Vorrang fürs Spiel. Sonst hängt Falcon nach Alt+Tab
+// aus einem Spiel bis zu ~15 s (niedrige Priorität gegen das weiterlaufende Spiel, bis der automatische
+// Game Mode endet) – fühlt sich an wie eingefroren.
+let falconFocused = false;
+function trackFalconFocus() {
+  let t = null;
+  const update = () => {
+    clearTimeout(t);
+    const apply = () => {
+      const focused = !!BrowserWindow.getFocusedWindow();
+      if (focused === falconFocused) return;
+      falconFocused = focused;
+      applyGameBoost();
+    };
+    // Zurück in Falcon: sofort. Weg von Falcon: kurz warten (Wechsel zwischen zwei Falcon-Fenstern)
+    if (BrowserWindow.getFocusedWindow()) apply(); else t = setTimeout(apply, 150);
+  };
+  app.on('browser-window-focus', update);
+  app.on('browser-window-blur', update);
+}
 function applyGameBoost() {
-  const on = !!settings.gameMode && !updateLock;
+  const on = !!settings.gameMode && !updateLock && !falconFocused;
   if (on === gameBoostOn) return;
   gameBoostOn = on;
   clearInterval(gameBoostTimer);
@@ -1725,6 +1748,7 @@ if (!gotLock) {
       set: (v) => { settings.pendingUpdate = v; saveSettings(); }
     });
     setUpdateLock(updater.getStatus().required);
+    trackFalconFocus();
     applyGameBoost(); // Game Mode war beim letzten Beenden an
     // Sofort prüfen, sobald die Oberfläche geladen ist – nicht erst nach einer Wartezeit
     first.webContents.once('did-finish-load', () => {

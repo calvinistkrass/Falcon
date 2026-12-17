@@ -2,6 +2,12 @@
 
 All notable changes to Falcon are documented here.
 
+## [2.9.1] – 2026-12-17 (Beta)
+
+### Fixed
+- **Falcon no longer freezes for several seconds on Windows** after switching back from a game or from another window. Game Mode now only lowers Falcon's priority while Falcon is in the background, and it no longer leaves tabs stuck at the lowest priority.
+- A tab that was being paused in the background could stay frozen when you came back to Falcon at that exact moment. It now wakes up right away.
+
 ## [2.9.0] – 2026-12-10 (Beta)
 
 ### Added
