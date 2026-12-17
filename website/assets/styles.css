@@ -94,6 +94,7 @@ a { color: inherit; }
 /* ---------- Typografie ---------- */
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: var(--accent-soft); color: #b9b0ff; font-size: 13px; font-weight: 600; letter-spacing: .01em; }
 .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgb(61 214 140 / .2); }
+.eyebrow svg { width: 15px; height: 15px; flex: none; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -.025em; line-height: 1.1; margin: 0; }
 h1 { font-size: clamp(40px, 6.4vw, 76px); font-weight: 750; }
 h2 { font-size: clamp(30px, 4vw, 48px); font-weight: 700; }
