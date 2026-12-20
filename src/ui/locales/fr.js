@@ -913,5 +913,18 @@ I18N.add('fr', {
   "noch unter 1 Stunde": "moins d’une heure restante",
   "noch {n} Stunden": "encore {n} heures",
   "Frist abgelaufen": "Délai dépassé",
-  "Für deine Käufe ist keine Rückerstattung mehr möglich: Beim Beta-Zugriff geht das nur innerhalb von 24 Stunden nach dem Kauf.": "Aucun remboursement n’est plus possible pour tes achats : l’accès bêta ne peut être remboursé que dans les 24 heures suivant l’achat."
+  "Für deine Käufe ist keine Rückerstattung mehr möglich: Beim Beta-Zugriff geht das nur innerhalb von 24 Stunden nach dem Kauf.": "Aucun remboursement n’est plus possible pour tes achats : l’accès bêta ne peut être remboursé que dans les 24 heures suivant l’achat.",
+  "Minimieren": "Réduire",
+  "Maximieren": "Agrandir",
+  "Wiederherstellen": "Restaurer",
+  "Fenster schließen": "Fermer la fenêtre",
+  "Tabs durchsuchen": "Rechercher dans les onglets",
+  "Ordnername": "Nom du dossier",
+  "Bitte einen Namen eingeben.": "Saisis un nom.",
+  "Keine Websites geöffnet": "Aucun site web ouvert",
+  "Alle Tabs als Lesezeichen speichern": "Ajouter tous les onglets aux favoris",
+  "Alle Tabs als Lesezeichen speichern …": "Ajouter tous les onglets aux favoris …",
+  "Gespeicherte Tabs": "Onglets enregistrés",
+  "{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.": "{n} onglets iront dans un nouveau dossier de la barre de favoris.",
+  "{n} Tabs in „{title}“ gespeichert": "{n} onglets enregistrés dans « {title} »"
 });

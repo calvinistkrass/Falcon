@@ -567,6 +567,55 @@ const Tabs = (() => {
     ], { point: { x: e.clientX, y: e.clientY } });
   }
 
+  // Rechtsklick auf die leere Tableiste (wie in Chrome)
+  function reopenAt(i) {
+    const [c] = closedTabs.splice(i, 1);
+    if (c) create(c.url, { index: c.index, title: c.title });
+  }
+  function bookmarkAll() {
+    const tabs = state.tabs.filter((x) => /^https?:/i.test(x.url));
+    if (!tabs.length) { toast($t('Keine Websites geöffnet'), 'info'); return; }
+    openForm({
+      title: $t('Alle Tabs als Lesezeichen speichern'),
+      description: $t('{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.', { n: tabs.length }),
+      fields: [{ name: 'title', label: $t('Ordnername'), value: $t('Gespeicherte Tabs') }],
+      submitLabel: $t('Speichern'),
+      onSubmit: async ({ title }) => {
+        const name = title.trim();
+        if (!name) return $t('Bitte einen Namen eingeben.');
+        await updateSettings({ bookmarks: [...(state.settings.bookmarks || []), { folder: true, title: name, children: tabs.map((x) => ({ title: x.title || hostOf(x.url), url: x.url })) }] });
+        toast($t('{n} Tabs in „{title}“ gespeichert', { n: tabs.length, title: name }), 'star');
+      }
+    });
+  }
+  function stripMenu(point) {
+    const recent = closedTabs.slice(-5).reverse();
+    const sleepable = state.tabs.filter((x) => !isShown(x) && !x.sleeping && !x.audible && x.webview).length;
+    showMenu([
+      { label: $t('Neuer Tab'), icon: 'plus', shortcut: kb('Strg+T'), onClick: () => create() },
+      { label: $t('Neues Inkognito-Fenster'), icon: 'incognito', shortcut: kb('Strg+Umschalt+N'), onClick: () => F.newIncognitoWindow() },
+      '-',
+      { label: $t('Geschlossenen Tab wieder öffnen'), icon: 'restore', shortcut: kb('Strg+Umschalt+T'), disabled: !closedTabs.length, onClick: reopen },
+      ...recent.slice(1).map((c, k) => ({ label: c.title || hostOf(c.url) || c.url, iconEl: faviconEl(c.url), onClick: () => reopenAt(closedTabs.length - 2 - k) })),
+      '-',
+      { label: $t('Alle Tabs als Lesezeichen speichern …'), icon: 'star', onClick: bookmarkAll },
+      { label: $t('Tabs durchsuchen'), icon: 'search', shortcut: kb('Strg+K'), onClick: () => Palette.toggle() },
+      { label: $t('Inaktive Tabs schlafen legen'), icon: 'moon', disabled: !sleepable, onClick: () => { const n = sleepInactive(0); toast($t('{n} Tabs schlafen jetzt', { n }), 'moon'); } },
+      { label: $t('Leistung & Game Mode'), icon: 'speed', onClick: () => $('#perfBtn')?.click() },
+      '-',
+      { label: $t('Minimieren'), icon: 'minus', onClick: () => F.win('min') },
+      { label: document.body.classList.contains('maximized') ? $t('Wiederherstellen') : $t('Maximieren'), icon: 'maximize', onClick: () => F.win('max') },
+      { label: $t('Fenster schließen'), icon: 'x', shortcut: kb('Alt+F4'), onClick: () => F.win('close') }
+    ], { point });
+  }
+  F.on('strip-menu', (p) => stripMenu(p));
+  // Freie Stellen der Tableiste, die nicht zum Zieh-Bereich gehören (z. B. Lücke neben dem Plus)
+  $('#tabstrip').addEventListener('contextmenu', (e) => {
+    if (e.defaultPrevented || e.target.closest('.tab, button, input')) return;
+    e.preventDefault();
+    stripMenu({ x: e.clientX, y: e.clientY });
+  });
+
   // -------------------------------------------------------------------------
   // Sitzung
   // -------------------------------------------------------------------------

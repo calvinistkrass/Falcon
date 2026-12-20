@@ -2,7 +2,7 @@
   "expo": {
     "name": "Falcon",
     "slug": "falcon-mobile",
-    "version": "2.9.1",
+    "version": "2.10.0",
     "scheme": "falcon",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

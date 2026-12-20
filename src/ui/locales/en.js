@@ -913,5 +913,18 @@ I18N.add('en', {
   "noch unter 1 Stunde": "less than 1 hour left",
   "noch {n} Stunden": "{n} hours left",
   "Frist abgelaufen": "Deadline passed",
-  "Für deine Käufe ist keine Rückerstattung mehr möglich: Beim Beta-Zugriff geht das nur innerhalb von 24 Stunden nach dem Kauf.": "A refund is no longer possible for your purchases: beta access can only be refunded within 24 hours of purchase."
+  "Für deine Käufe ist keine Rückerstattung mehr möglich: Beim Beta-Zugriff geht das nur innerhalb von 24 Stunden nach dem Kauf.": "A refund is no longer possible for your purchases: beta access can only be refunded within 24 hours of purchase.",
+  "Minimieren": "Minimize",
+  "Maximieren": "Maximize",
+  "Wiederherstellen": "Restore",
+  "Fenster schließen": "Close window",
+  "Tabs durchsuchen": "Search tabs",
+  "Ordnername": "Folder name",
+  "Bitte einen Namen eingeben.": "Please enter a name.",
+  "Keine Websites geöffnet": "No websites open",
+  "Alle Tabs als Lesezeichen speichern": "Bookmark all tabs",
+  "Alle Tabs als Lesezeichen speichern …": "Bookmark all tabs …",
+  "Gespeicherte Tabs": "Saved tabs",
+  "{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.": "{n} tabs go into a new folder on the bookmarks bar.",
+  "{n} Tabs in „{title}“ gespeichert": "Saved {n} tabs in “{title}”"
 });

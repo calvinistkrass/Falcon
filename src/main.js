@@ -283,6 +283,13 @@ function createWindow({ incognito = false, detached = false, at = null, open = '
   const sendHere = (channel, data) => { if (alive(w)) w.webContents.send(channel, data); };
   const state = () => (w.isFullScreen() ? 'fullscreen' : w.isMaximized() ? 'max' : 'normal');
   for (const ev of ['maximize', 'unmaximize', 'enter-full-screen', 'leave-full-screen']) w.on(ev, () => sendHere('win-state', state()));
+  // Rechtsklick auf die leere Tableiste: Windows würde das Fenstermenü zeigen – Falcon zeigt sein eigenes Tableisten-Menü
+  // (Fensterbefehle stehen dort auch). Alt+Leertaste öffnet weiterhin das Fenstermenü von Windows.
+  w.on('system-context-menu', (e, point) => {
+    e.preventDefault();
+    const b = w.getContentBounds();
+    sendHere('strip-menu', { x: Math.round(point.x - b.x), y: Math.round(point.y - b.y) });
+  });
 
   // Seitentasten der Maus (Windows meldet sie als App-Befehl – auch wenn eine Webseite den Fokus hat)
   w.on('app-command', (_e, cmd) => {

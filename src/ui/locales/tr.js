@@ -913,5 +913,18 @@ I18N.add('tr', {
   "noch unter 1 Stunde": "1 saatten az kaldı",
   "noch {n} Stunden": "{n} saat kaldı",
   "Frist abgelaufen": "Süre doldu",
-  "Für deine Käufe ist keine Rückerstattung mehr möglich: Beim Beta-Zugriff geht das nur innerhalb von 24 Stunden nach dem Kauf.": "Satın alımların için artık iade mümkün değil: Beta erişimi yalnızca satın alımdan sonraki 24 saat içinde iade edilebilir."
+  "Für deine Käufe ist keine Rückerstattung mehr möglich: Beim Beta-Zugriff geht das nur innerhalb von 24 Stunden nach dem Kauf.": "Satın alımların için artık iade mümkün değil: Beta erişimi yalnızca satın alımdan sonraki 24 saat içinde iade edilebilir.",
+  "Minimieren": "Simge durumuna küçült",
+  "Maximieren": "Ekranı kapla",
+  "Wiederherstellen": "Önceki boyut",
+  "Fenster schließen": "Pencereyi kapat",
+  "Tabs durchsuchen": "Sekmelerde ara",
+  "Ordnername": "Klasör adı",
+  "Bitte einen Namen eingeben.": "Lütfen bir ad gir.",
+  "Keine Websites geöffnet": "Açık web sitesi yok",
+  "Alle Tabs als Lesezeichen speichern": "Tüm sekmeleri yer imlerine ekle",
+  "Alle Tabs als Lesezeichen speichern …": "Tüm sekmeleri yer imlerine ekle …",
+  "Gespeicherte Tabs": "Kaydedilen sekmeler",
+  "{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.": "{n} sekme, yer imleri çubuğunda yeni bir klasöre eklenir.",
+  "{n} Tabs in „{title}“ gespeichert": "{n} sekme “{title}” klasörüne kaydedildi"
 });

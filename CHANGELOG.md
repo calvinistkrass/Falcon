@@ -2,6 +2,11 @@
 
 All notable changes to Falcon are documented here.
 
+## [2.10.0] – 2026-12-20 (Beta)
+
+### Added
+- **Right-click menu on the tab bar**: right-click the empty space next to your tabs for a menu like in Chrome: new tab, new incognito window, reopen recently closed tabs (the last few are listed), bookmark all tabs into a new folder, search tabs, put inactive tabs to sleep, performance & Game Mode, and minimize, maximize or close the window.
+
 ## [2.9.1] – 2026-12-17 (Beta)
 
 ### Fixed

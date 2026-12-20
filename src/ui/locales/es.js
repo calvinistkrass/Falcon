@@ -913,5 +913,18 @@ I18N.add('es', {
   "noch unter 1 Stunde": "queda menos de 1 hora",
   "noch {n} Stunden": "quedan {n} horas",
   "Frist abgelaufen": "Plazo vencido",
-  "Für deine Käufe ist keine Rückerstattung mehr möglich: Beim Beta-Zugriff geht das nur innerhalb von 24 Stunden nach dem Kauf.": "Ya no es posible un reembolso para tus compras: el acceso beta solo se puede reembolsar en las 24 horas siguientes a la compra."
+  "Für deine Käufe ist keine Rückerstattung mehr möglich: Beim Beta-Zugriff geht das nur innerhalb von 24 Stunden nach dem Kauf.": "Ya no es posible un reembolso para tus compras: el acceso beta solo se puede reembolsar en las 24 horas siguientes a la compra.",
+  "Minimieren": "Minimizar",
+  "Maximieren": "Maximizar",
+  "Wiederherstellen": "Restaurar",
+  "Fenster schließen": "Cerrar ventana",
+  "Tabs durchsuchen": "Buscar pestañas",
+  "Ordnername": "Nombre de la carpeta",
+  "Bitte einen Namen eingeben.": "Introduce un nombre.",
+  "Keine Websites geöffnet": "No hay sitios web abiertos",
+  "Alle Tabs als Lesezeichen speichern": "Guardar todas las pestañas en marcadores",
+  "Alle Tabs als Lesezeichen speichern …": "Guardar todas las pestañas en marcadores …",
+  "Gespeicherte Tabs": "Pestañas guardadas",
+  "{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.": "{n} pestañas irán a una carpeta nueva en la barra de marcadores.",
+  "{n} Tabs in „{title}“ gespeichert": "{n} pestañas guardadas en «{title}»"
 });
