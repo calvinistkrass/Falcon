@@ -2,6 +2,17 @@
 
 All notable changes to Falcon are documented here.
 
+## [3.0.1] – 2026-12-29 (Beta)
+
+### Added
+- **Links to apps**: when a website wants to open an app on your computer (for example to finish signing in), Falcon now asks and then opens it. You can allow it permanently for a website.
+
+### Fixed
+- **Signing in works reliably**: sign-in windows that a website opens without a fixed size can now report back to the website. Before, they opened as a normal tab and the sign-in never finished.
+- **Links from other apps** are no longer lost when Falcon is still starting.
+- **Google sign-in in pop-up windows** now identifies itself the same way as in tabs.
+- **Websites as apps**: signing in with another service now stays in the app's window instead of moving to the browser.
+
 ## [2.10.0] – 2026-12-20 (Beta)
 
 ### Added

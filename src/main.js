@@ -14,6 +14,7 @@ const passkeys = require('./passkeys');
 const winAuthn = require('./win-webauthn');
 const tldts = require('tldts');
 const googleSignin = require('./google-signin');
+const authFlow = require('./auth-flow');
 const updater = require('./updater');
 const { translator } = require('./i18n-main');
 const defaultBrowser = require('./default-browser');
@@ -273,6 +274,11 @@ function createWindow({ incognito = false, detached = false, at = null, open = '
 
   w.falconIncognito = incognito;
   uiWindows.add(w);
+  w.webContents.on('did-finish-load', () => setTimeout(() => {
+    if (!alive(w)) return;
+    w.falconUiReady = true;
+    for (const url of (w.falconOpenQueue || []).splice(0)) w.webContents.send('open-tab', url);
+  }, 300));
   if (!incognito && !alive(win)) win = w;
 
   if (!incognito && settings.window && settings.window.maximized) w.maximize();
@@ -1168,13 +1174,26 @@ const SHORTCUT_KEYS_CTRL = ['k', 't', 'w', 'l', 'r', 'd', 'h', 'j', 'tab', '+', 
 // ---------------------------------------------------------------------------
 // Popup-Fenster (Zahlung, Anmeldung): die echte Adresse steht immer vorn in der Titelzeile
 // ---------------------------------------------------------------------------
-const isPopup = (url, disposition) => disposition === 'new-window' && /^https?:|^about:blank/i.test(url);
+// Mit Größe geöffnet, oder ein Anmeldefenster ohne Größe (braucht window.opener für den Callback → auth-flow.js)
+const isPopup = (url, disposition) => (disposition === 'new-window' && /^https?:|^about:blank/i.test(url)) || authFlow.isLoginPopup(url, disposition);
+/** Antwort für setWindowOpenHandler; Anmeldefenster ohne Größe erscheinen erst, wenn feststeht, dass sie einen Opener haben */
+const allowPopup = (features, disposition) => ({
+  action: 'allow',
+  overrideBrowserWindowOptions: { ...popupOptions(features), ...(disposition === 'foreground-tab' ? { show: false } : {}) }
+});
+/** Link mit target=_blank (kein window.opener): gehört in einen Tab. true = Popup wurde durch einen Tab ersetzt */
+function popupToTab(popup, details, openTab) {
+  if (details.disposition !== 'foreground-tab') return false;
+  if (!popup.webContents.opener && /^https?:/i.test(details.url)) { popup.destroy(); openTab(details.url); return true; }
+  popup.show();
+  return false;
+}
 const popupOptions = (features = '') => ({
   ...(/(?:^|,)\s*width\s*=/i.test(features) ? {} : { width: 520, height: 680 }), minWidth: 360, minHeight: 360,
   // Die Adresse in der Titelzeile darf nicht verschwinden: immer mit Rahmen, kein Vollbild
   frame: true, titleBarStyle: 'default', fullscreen: false, fullscreenable: false, kiosk: false, transparent: false,
   autoHideMenuBar: true, backgroundColor: '#ffffff', icon: nativeImage.createFromPath(ICON), title: 'Falcon',
-  webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false }
+  webPreferences: { preload: path.join(__dirname, 'popup-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false }
 });
 /** Titel eines Popups: Adresse zuerst (bei Überlänge bleibt das Ende sichtbar – dort steht die eigentliche Domain), dann der Seitentitel */
 function popupTitle(url, openerUrl, pageTitle) {
@@ -1198,11 +1217,14 @@ function setupPopup(popup, contents, tab) {
   // Popups aus Popups (z. B. Bank-Freigabe im Zahlungsfenster): wieder als Popup, sonst als Tab im Hauptfenster
   wc.setWindowOpenHandler(({ url, disposition, features }) => {
     if (openMailto(wc, url)) return { action: 'deny' };
-    if (isPopup(url, disposition)) return { action: 'allow', overrideBrowserWindowOptions: popupOptions(features) };
+    if (authFlow.isAppLink(url)) { authFlow.openAppLink(wc, url); return { action: 'deny' }; }
+    if (isPopup(url, disposition)) return allowPopup(features, disposition);
     if (/^https?:/i.test(url) && !tab.isDestroyed()) toHost(tab, 'open-tab', { url, background: false });
     return { action: 'deny' };
   });
-  wc.on('did-create-window', (child) => setupPopup(child, wc, tab));
+  wc.on('did-create-window', (child, details) => {
+    if (!popupToTab(child, details, (url) => { if (!tab.isDestroyed()) toHost(tab, 'open-tab', { url, background: false }); })) setupPopup(child, wc, tab);
+  });
 }
 
 app.on('web-contents-created', (_e, contents) => {
@@ -1231,11 +1253,14 @@ app.on('web-contents-created', (_e, contents) => {
     // um „bezahlt“/„angemeldet“ an die Seite zurückzumelden → eigenes kleines Fenster in derselben Sitzung.
     // Normale Links mit target=_blank / Mittelklick → Tab wie bisher.
     if (openMailto(contents, url)) return { action: 'deny' }; // <a href="mailto:…" target="_blank">
-    if (isPopup(url, disposition)) return { action: 'allow', overrideBrowserWindowOptions: popupOptions(features) };
+    if (authFlow.isAppLink(url)) { authFlow.openAppLink(contents, url); return { action: 'deny' }; }
+    if (isPopup(url, disposition)) return allowPopup(features, disposition);
     toHost(contents, 'open-tab', { url, background: disposition === 'background-tab' });
     return { action: 'deny' };
   });
-  contents.on('did-create-window', (popup) => setupPopup(popup, contents, contents));
+  contents.on('did-create-window', (popup, details) => {
+    if (!popupToTab(popup, details, (url) => toHost(contents, 'open-tab', { url, background: false }))) setupPopup(popup, contents, contents);
+  });
 
   // Kontextmenü wird in der Falcon-Oberfläche gezeichnet, damit es zum Design passt
   contents.on('context-menu', (_ev, p) => {
@@ -1377,8 +1402,13 @@ function openMailto(contents, url) {
 ipcMain.handle('webapp:preview', (e, info) => (isUi(e) && webapps.supported() ? webapps.preview(info).catch(() => ({ ok: false, error: 'UNKNOWN' })) : { ok: false, error: 'UNSUPPORTED' }));
 ipcMain.handle('webapp:install', (e, a) => (isUi(e) ? webapps.install(a || {}).catch(() => ({ ok: false, error: 'WRITE_FAILED' })) : { ok: false }));
 /** Link aus einem App-Fenster im normalen Falcon öffnen (ein Fenster gibt es dann evtl. noch nicht) */
+/** Tab in einem Falcon-Fenster öffnen. Lädt die Oberfläche noch, warten – sonst ginge der Link verloren */
+function sendOpenTab(w, url) {
+  if (w.falconUiReady) { w.webContents.send('open-tab', url); return; }
+  (w.falconOpenQueue ||= []).push(url);
+}
 function openInFalcon(url) {
-  if (alive(win)) { if (win.isMinimized()) win.restore(); win.focus(); win.webContents.send('open-tab', url); }
+  if (alive(win)) { if (win.isMinimized()) win.restore(); win.focus(); sendOpenTab(win, url); }
   else createWindow({ open: url });
 }
 ipcMain.on('net:preconnect', (e, url) => { if (isUi(e)) preconnect(BrowserWindow.fromWebContents(e.sender)?.falconIncognito ? incognitoSession() : session.defaultSession, String(url)); });
@@ -1702,24 +1732,27 @@ if (!gotLock) {
 } else {
   // macOS: Links und HTML-Dateien aus anderen Apps kommen als Ereignis (auch schon vor dem Start)
   let pendingOpen = null;
+  let booted = false; // Einstellungen geladen, erstes Fenster offen
   const openFromOs = (url) => {
-    if (alive(win)) { if (win.isMinimized()) win.restore(); win.focus(); win.webContents.send('open-tab', url); } else pendingOpen = url;
+    if (alive(win)) { if (win.isMinimized()) win.restore(); win.focus(); sendOpenTab(win, url); } else pendingOpen = url;
   };
   app.on('open-url', (e, url) => { e.preventDefault(); if (/^https?:/i.test(url)) openFromOs(url); });
   app.on('open-file', (e, file) => { e.preventDefault(); openFromOs(pathToFileURL(file).href); });
   app.on('browser-window-created', (_e, w) => {
     if (!pendingOpen) return;
-    w.webContents.once('did-finish-load', () => { if (pendingOpen) { setTimeout(() => { w.webContents.send('open-tab', pendingOpen); pendingOpen = null; }, 300); } });
+    if (!uiWindows.has(w)) setImmediate(() => { if (pendingOpen && uiWindows.has(w)) { sendOpenTab(w, pendingOpen); pendingOpen = null; } });
+    else { sendOpenTab(w, pendingOpen); pendingOpen = null; }
   });
   app.on('second-instance', (_e, argv) => {
     // Desktop-Verknüpfung einer Web-App
     const appUrl = webapps.appUrlFromArgv(argv);
     if (appUrl) { webapps.openAppWindow(appUrl); return; }
+    if (!booted) { pendingOpen = defaultBrowser.urlFromArgv(argv) || pendingOpen; return; } // Falcon startet gerade erst
     if (!alive(win)) { createWindow({ open: defaultBrowser.urlFromArgv(argv) || '' }); return; }
     if (win.isMinimized()) win.restore();
     win.focus();
     const url = defaultBrowser.urlFromArgv(argv);
-    if (url) win.webContents.send('open-tab', url);
+    if (url) sendOpenTab(win, url);
   });
 
   app.whenReady().then(async () => {
@@ -1739,17 +1772,26 @@ if (!gotLock) {
       setupDownloads(ses);
       setupFalconProtocol(ses);
       // Berechtigungen (Kamera/Mikro für Discord etc.) erlauben
-      ses.setPermissionRequestHandler((_wc, permission, cb) => {
+      ses.setPermissionRequestHandler((wc, permission, cb, details) => {
+        // Weiterleitung an ein Programm (z. B. Callback einer Anmeldung): nachfragen, Falcon öffnet den Link dann selbst
+        if (permission === 'openExternal') { cb(false); authFlow.openAppLink(wc, details.externalURL, details.requestingUrl); return; }
         cb(['media', 'fullscreen', 'notifications', 'clipboard-sanitized-write', 'pointerLock', 'display-capture'].includes(permission));
       });
     }
     applyNetLimit();
     // Erweiterungen laden, bevor die ersten Seiten öffnen
     await extensions.loadAll().catch((err) => console.error('Erweiterungen:', err));
-    webapps.setup({ openInBrowser: openInFalcon, popupOptions });
+    webapps.setup({ openInBrowser: openInFalcon, isPopup, allowPopup, popupToTab, setupPopup });
+    authFlow.setup({
+      tr,
+      isPrivate: (wc) => wc.session === incognitoSession(),
+      allowed: () => settings.appLinks || [],
+      allow: (key) => { settings.appLinks = [...new Set([...(settings.appLinks || []), key])].slice(-200); saveSettings(); }
+    });
     // Gestartet über die Verknüpfung einer Web-App: nur das App-Fenster, kein Browserfenster
     const appUrl = webapps.appUrlFromArgv(process.argv);
     const first = appUrl ? webapps.openAppWindow(appUrl) : createWindow();
+    booted = true;
     updater.init((channel, data) => { broadcast(channel, data); setUpdateLock(data.required); }, {
       get: () => settings.pendingUpdate || null,
       set: (v) => { settings.pendingUpdate = v; saveSettings(); }

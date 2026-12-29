@@ -7,6 +7,7 @@
  */
 
 const { app, BrowserWindow, nativeImage, session, shell } = require('electron');
+const authFlow = require('./auth-flow');
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
@@ -143,7 +144,7 @@ async function install({ url, name, iconDataUrl }) {
 // ---------------------------------------------------------------------------
 const windows = new Set();
 let openInBrowser = () => {};
-let popupOptions = () => ({});
+let popups = { isPopup: () => false, allowPopup: () => ({ action: 'deny' }), popupToTab: () => false, setupPopup: () => {} };
 
 function sameApp(a, b) {
   try {
@@ -179,15 +180,19 @@ function openAppWindow(url) {
   // Links zu anderen Websites öffnen im normalen Falcon-Fenster
   wc.on('will-navigate', (e, target) => {
     if (/^mailto:/i.test(target)) { e.preventDefault(); shell.openExternal(target).catch(() => {}); return; }
+    // Anmeldung über einen anderen Dienst bleibt im App-Fenster, sonst käme der Callback nicht hierher zurück
+    if (authFlow.isLoginUrl(target) || !sameApp(wc.getURL(), pageUrl)) return;
     if (/^https?:/i.test(target) && !sameApp(target, pageUrl)) { e.preventDefault(); openInBrowser(target); }
   });
   wc.setWindowOpenHandler(({ url: target, disposition, features }) => {
     if (/^mailto:/i.test(target)) { shell.openExternal(target).catch(() => {}); return { action: 'deny' }; }
-    // Anmelde- und Zahlungsfenster (mit Größe) bleiben Popups, damit sie der App antworten können
-    if (disposition === 'new-window' && /(?:^|,)\s*(width|height)\s*=/i.test(features || '')) return { action: 'allow', overrideBrowserWindowOptions: popupOptions(features) };
+    if (authFlow.isAppLink(target)) { authFlow.openAppLink(wc, target); return { action: 'deny' }; }
+    // Anmelde- und Zahlungsfenster bleiben Popups, damit sie der App antworten können
+    if (popups.isPopup(target, disposition) && (disposition !== 'new-window' || /(?:^|,)\s*(width|height)\s*=/i.test(features || ''))) return popups.allowPopup(features, disposition);
     if (/^https?:/i.test(target)) openInBrowser(target);
     return { action: 'deny' };
   });
+  wc.on('did-create-window', (popup, details) => { if (!popups.popupToTab(popup, details, openInBrowser)) popups.setupPopup(popup, wc, wc); });
   // Tasten: neu laden, zurück/vor, Zoom
   wc.on('before-input-event', (e, input) => {
     if (input.type !== 'keyDown') return;
@@ -207,7 +212,7 @@ function openAppWindow(url) {
 /** main.js übergibt, wie Links im Browser geöffnet werden und wie Popups aussehen */
 function setup(opts) {
   openInBrowser = opts.openInBrowser || openInBrowser;
-  popupOptions = opts.popupOptions || popupOptions;
+  popups = { ...popups, ...opts };
 }
 
 module.exports = { supported, appUrlFromArgv, preview, install, openAppWindow, setup, windows, _pngToIco: pngToIco };
