@@ -926,5 +926,8 @@ I18N.add('tr', {
   "Alle Tabs als Lesezeichen speichern …": "Tüm sekmeleri yer imlerine ekle …",
   "Gespeicherte Tabs": "Kaydedilen sekmeler",
   "{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.": "{n} sekme, yer imleri çubuğunda yeni bir klasöre eklenir.",
-  "{n} Tabs in „{title}“ gespeichert": "{n} sekme “{title}” klasörüne kaydedildi"
+  "{n} Tabs in „{title}“ gespeichert": "{n} sekme “{title}” klasörüne kaydedildi",
+  "Falcon auf Discord": "Discord’da Falcon",
+  "Neuigkeiten, Hilfe und Austausch mit anderen Falcon-Nutzern.": "Yenilikler, yardım ve diğer Falcon kullanıcılarıyla sohbet.",
+  "Beitreten": "Katıl"
 });

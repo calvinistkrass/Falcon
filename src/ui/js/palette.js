@@ -49,6 +49,7 @@ const Palette = (() => {
       { label: state.settings.rgbMode ? 'RGB-Modus ausschalten' : 'RGB-Modus einschalten', icon: 'palette', words: 'rgb regenbogen neon beta farbe', run: () => { const c = document.getElementById('sRgb'); c.checked = !state.settings.rgbMode; c.dispatchEvent(new Event('change')); } },
       F.platform !== 'darwin' ? { label: 'Als App installieren …', icon: 'install', words: 'app desktop verknüpfung pwa installieren shortcut', run: () => WebApp.open(), when: web && !INCOGNITO } : null,
       { label: 'Fehler melden …', icon: 'bug', words: 'bug report feedback', run: () => Report.open() },
+      { label: 'Falcon auf Discord', icon: 'discord', words: 'discord server community hilfe support', run: openDiscord },
       { label: 'Gemeldete Fehler', icon: 'bug', words: 'falcon://reports bugs', run: () => openInternalPage('falcon://reports/') },
       { label: 'Einstellungen', icon: 'settings', key: 'Strg+,', words: 'settings', run: () => Settings.open() },
       ...SECTIONS.map(([id, name, icon]) => ({

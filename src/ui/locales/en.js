@@ -926,5 +926,8 @@ I18N.add('en', {
   "Alle Tabs als Lesezeichen speichern …": "Bookmark all tabs …",
   "Gespeicherte Tabs": "Saved tabs",
   "{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.": "{n} tabs go into a new folder on the bookmarks bar.",
-  "{n} Tabs in „{title}“ gespeichert": "Saved {n} tabs in “{title}”"
+  "{n} Tabs in „{title}“ gespeichert": "Saved {n} tabs in “{title}”",
+  "Falcon auf Discord": "Falcon on Discord",
+  "Neuigkeiten, Hilfe und Austausch mit anderen Falcon-Nutzern.": "News, help and a place to talk with other Falcon users.",
+  "Beitreten": "Join"
 });

@@ -418,6 +418,11 @@ $('#pipBtn').addEventListener('click', togglePictureInPicture);
 // ---------------------------------------------------------------------------
 // Hauptmenü (⋮)
 // ---------------------------------------------------------------------------
+/** Einladung zum offiziellen Discord-Server von Falcon */
+function openDiscord() {
+  Tabs.create('https://discord.gg/GXPJxFpGZb');
+}
+
 function openAppMenu() {
   const t = Tabs.active();
   const ready = !!t?.ready;
@@ -451,6 +456,7 @@ function openAppMenu() {
     { label: $t('Screenshot …'), icon: 'scissors', shortcut: kb('Strg+Umschalt+S'), disabled: !ready, onClick: () => Screenshot.menu() },
     { label: $t('Fehler melden …'), icon: 'bug', onClick: () => Report.open() },
     { label: $t('Gemeldete Fehler'), icon: 'bug', onClick: () => openInternalPage('falcon://reports/') },
+    { label: $t('Falcon auf Discord'), icon: 'discord', onClick: openDiscord },
     { label: $t('Einstellungen'), icon: 'settings', shortcut: kb('Strg+,'), onClick: () => Settings.open() },
     { label: $t('Über Falcon'), icon: 'info', onClick: () => Settings.open('about') }
   ], { anchor: $('#menuBtn'), align: 'end' });

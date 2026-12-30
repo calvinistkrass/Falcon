@@ -152,6 +152,7 @@ const Sidebar = (() => {
     Tabs.create(url);
   });
   $('#sbSettings').addEventListener('click', () => Settings.open());
+  $('#sbDiscord').addEventListener('click', openDiscord);
 
 
   on('settings', (s) => {

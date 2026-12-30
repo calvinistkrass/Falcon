@@ -59,8 +59,14 @@ a { color: inherit; }
 .menu-btn { display: none; margin-left: auto; width: 42px; height: 42px; border: 1px solid var(--line-2); border-radius: 12px; background: transparent; color: var(--text); cursor: pointer; place-items: center; }
 .menu-btn svg { width: 20px; height: 20px; }
 
+.btn-discord { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: #fff; background: #5865f2; transition: background .15s, transform .15s; }
+.btn-discord:hover { background: #4752c4; transform: translateY(-1px); }
+.btn-discord svg { width: 21px; height: 21px; }
+.header .btn-discord + .btn { margin-left: -12px; }
+
 @media (max-width: 920px) {
-  .menu-btn { display: grid; }
+  .menu-btn { display: grid; margin-left: -12px; }
+  .btn-discord { margin-left: auto; width: 42px; height: 42px; border-radius: 12px; }
   .header .btn-download-top { display: none; }
   .nav {
     position: fixed; inset: 68px 0 auto; flex-direction: column; align-items: stretch; gap: 2px;
@@ -287,6 +293,7 @@ h3 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3
 }
 .cta img { width: 72px; height: 72px; margin: 0 auto 22px; }
 .cta h2 { margin-bottom: 14px; }
+.cta .btn { margin: 0 6px 12px; }
 .cta p { margin: 0 auto 30px; max-width: 520px; color: var(--text-2); }
 
 /* ---------- Fußzeile ---------- */

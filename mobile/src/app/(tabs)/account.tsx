@@ -156,6 +156,8 @@ function Profile() {
         <Card>
           <Row icon="settings-outline" title="Konto-Einstellungen" sub="Name, Passwort, Konto löschen" onPress={() => router.push('/settings')} />
           <Divider />
+          <Row icon="logo-discord" title="Falcon auf Discord" sub="Neuigkeiten, Hilfe und Austausch" onPress={() => Linking.openURL('https://discord.gg/GXPJxFpGZb')} />
+          <Divider />
           <Row icon="bug-outline" title="Fehler melden" sub="Und alle Meldungen ansehen" onPress={() => router.push('/report')} />
           <Divider />
           {admin ? <><Row icon="shield-checkmark-outline" title="Admin: Benachrichtigungen senden" onPress={() => router.push('/admin')} /><Divider /></> : null}

@@ -233,6 +233,7 @@ const Settings = (() => {
   // -------------------------------------------------------------------------
   $('#sLogo').src = F.logoUrl;
   $('#aboutLogo').src = F.logoUrl;
+  $('#aboutDiscord').addEventListener('click', () => { close(); openDiscord(); });
   $('#abLogo').src = F.logoUrl;
   $('#shieldLogo').src = F.logoUrl;
   $('#shPopLogo').src = F.logoUrl;

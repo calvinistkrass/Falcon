@@ -926,5 +926,8 @@ I18N.add('es', {
   "Alle Tabs als Lesezeichen speichern …": "Guardar todas las pestañas en marcadores …",
   "Gespeicherte Tabs": "Pestañas guardadas",
   "{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.": "{n} pestañas irán a una carpeta nueva en la barra de marcadores.",
-  "{n} Tabs in „{title}“ gespeichert": "{n} pestañas guardadas en «{title}»"
+  "{n} Tabs in „{title}“ gespeichert": "{n} pestañas guardadas en «{title}»",
+  "Falcon auf Discord": "Falcon en Discord",
+  "Neuigkeiten, Hilfe und Austausch mit anderen Falcon-Nutzern.": "Novedades, ayuda y charla con otros usuarios de Falcon.",
+  "Beitreten": "Unirse"
 });

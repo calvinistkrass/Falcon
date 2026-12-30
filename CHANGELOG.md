@@ -2,6 +2,11 @@
 
 All notable changes to Falcon are documented here.
 
+## [3.1.0] – 2026-12-30 (Beta)
+
+### Added
+- **Discord button**: join our Discord server straight from Falcon. You find it at the bottom of the sidebar, in the menu, in the command palette and in Settings under About. Falcon Mobile has it on the Account tab, and the website has it too.
+
 ## [3.0.2] – 2026-12-30 (Beta)
 
 ### Changed

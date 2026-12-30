@@ -926,5 +926,8 @@ I18N.add('fr', {
   "Alle Tabs als Lesezeichen speichern …": "Ajouter tous les onglets aux favoris …",
   "Gespeicherte Tabs": "Onglets enregistrés",
   "{n} Tabs kommen in einen neuen Ordner auf der Lesezeichenleiste.": "{n} onglets iront dans un nouveau dossier de la barre de favoris.",
-  "{n} Tabs in „{title}“ gespeichert": "{n} onglets enregistrés dans « {title} »"
+  "{n} Tabs in „{title}“ gespeichert": "{n} onglets enregistrés dans « {title} »",
+  "Falcon auf Discord": "Falcon sur Discord",
+  "Neuigkeiten, Hilfe und Austausch mit anderen Falcon-Nutzern.": "Actualités, aide et échanges avec d’autres utilisateurs de Falcon.",
+  "Beitreten": "Rejoindre"
 });

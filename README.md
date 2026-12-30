@@ -13,7 +13,7 @@ Game Mode frees up RAM and CPU while you play. Discord, Twitch and Spotify stay 
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-2ec4b6?style=flat-square)](#installation)
 [![License](https://img.shields.io/github/license/calvinistkrass/Falcon?style=flat-square&color=3dd68c)](LICENSE)
 
-[**Download**](https://github.com/calvinistkrass/Falcon/releases/latest) · [Features](#features) · [Screenshots](#screenshots) · [Building from source](#building-from-source) · [Changelog](CHANGELOG.md)
+[**Download**](https://github.com/calvinistkrass/Falcon/releases/latest) · [**Discord**](https://discord.gg/GXPJxFpGZb) · [Features](#features) · [Screenshots](#screenshots) · [Building from source](#building-from-source) · [Changelog](CHANGELOG.md)
 
 <br />
 
