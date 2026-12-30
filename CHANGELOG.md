@@ -2,6 +2,11 @@
 
 All notable changes to Falcon are documented here.
 
+## [3.0.2] – 2026-12-30 (Beta)
+
+### Changed
+- **No changes in the app**: Falcon works exactly as in 3.0.1. This version only tests the automatic release messages on our Discord server.
+
 ## [3.0.1] – 2026-12-29 (Beta)
 
 ### Added
