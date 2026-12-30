@@ -18,6 +18,11 @@
       "permanent": true
     },
     {
+      "source": "/terms",
+      "destination": "/nutzungsbedingungen",
+      "permanent": true
+    },
+    {
       "source": "/falcoins",
       "destination": "/",
       "permanent": true
