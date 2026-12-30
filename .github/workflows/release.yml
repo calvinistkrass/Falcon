@@ -59,6 +59,21 @@ jobs:
           # Release ist schon angelegt (Job windows) – auch hochladen, wenn ein Build länger als 2 Stunden wartet
           EP_GH_IGNORE_TIME: 'true'
 
+  # Neue Version im Discord-Kanal #releases melden, sobald die Windows-Version da ist. Eigener Job, damit ein
+  # Ausfall von Discord oder vom Mac-Build nichts anderes aufhält. Ohne Secret DISCORD_WEBHOOK passiert nichts.
+  discord:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Im Discord melden
+        run: node .github/discord-release.js "$GITHUB_REF_NAME"
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+
   mac:
     needs: windows
     runs-on: macos-latest
